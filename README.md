@@ -1,165 +1,207 @@
-PFWORK
+# Ponto Certo
+## Sistema de Gestão de Inventário de uma Loja de Roupa — Fase 2
 
-Objetivo
+Trabalho desenvolvido em Haskell no âmbito da unidade curricular de Programação Funcional.
 
-O programa permite gerir o stock de uma loja de roupa.
+O Ponto Certo permite gerir o inventário de uma loja de roupa, controlar o stock disponível, registar vendas e reposições, consultar estatísticas e identificar peças que necessitam de reposição.
 
-Cada peça do inventário contém as seguintes informações:
- Código do artigo;
- Nome do artigo;
- Tamanho;
- Cor;
- Stock disponível;
- Stock mínimo;
- Stock alvo;
- Vendas recentes.
+---
 
-O programa permite realizar as seguintes operações:
- Consultar todas as peças do inventário;
- Pesquisar peças pelo código do artigo;
- Vender uma peça, reduzindo o stock;
- Repor uma peça, aumentando o stock;
- Terminar o programa.
+## Funcionalidades
 
-## Como executar o programa ##
+* Consultar todas as peças do inventário.
+* Pesquisar artigos pelo código.
+* Adicionar e remover variantes de artigos.
+* Registar vendas e reposições de stock.
+* Filtrar peças por tamanho ou abaixo do stock mínimo.
+* Consultar estatísticas do inventário.
+* Obter recomendações de reposição.
 
-Na pasta principal do projeto, executar o comando:
+---
 
-cabal run inventario-loja
+## Estrutura do Projeto
 
-Depois de iniciar, o programa apresenta o menu e aguarda que o utilizador escreva um comando e carregue em Enter.
-
-Comandos: ver | recomendar | pesquisar | vender | repor | sair
-Opcao:
-
-## Dados a introduzir ##
-
-Durante a utilização do programa, podem ser solicitados os seguintes dados:
-
- Campo       Formato             Exemplo 
- Código      Código do artigo    CAM-01 
- Tamanho     XS, S, M ou L       M 
- Cor         Preta ou Branca     Preta 
- Quantidade  Número inteiro      2 
-
-O programa distingue letras maiúsculas de minúsculas. Deve escrever os valores exatamente como indicado.
-
-## Comandos disponíveis ##
-
-## Ver inventário — ver ##
-
-Apresenta todas as peças existentes no inventário.
-
-Formato apresentado:
-
-Codigo | Nome do artigo | Tamanho | Cor | Stock | Minimo | Alvo
-
-Exemplo:
-
-CAM-01 | Camisola Basica | M | Preta | Stock: 4 | Minimo: 2 | Alvo: 6
-
-## Recomendar — `recomendar` ##
-
-Indica a quantidade a repor para atingir o stock alvo
-
-
-## Pesquisar artigo — `pesquisar` ##
-
-Procura todas as peças associadas a um determinado código de artigo, independentemente do tamanho ou da cor.
-
-Pede o código do artigo.
-
-Exemplo:
-
-Codigo do artigo: CAM-01
-
-Resultado: Apresenta todas as peças encontradas com esse código, utilizando o mesmo formato do comando ver.
-
-Caso não exista nenhuma peça com esse código, não apresenta resultados.
-
-## Vender artigo — `vender` ##
-
-Vende uma determinada peça/peças escolhida.
-
-Pede os seguintes dados, introduzidos individualmente:
-. Código do artigo;
-. Tamanho (XS, S, M ou L);
-. Cor (Preta ou Branca);
-. Quantidade a vender.
-
-Exemplo:
-
-
-Codigo: CAM-01
-Tamanho (XS, S, M ou L): M
-Cor (Preta ou Branca): Preta
-Quantidade: 2
-True
-
-True: A venda foi aceite e o stock foi reduzido.
-False: A venda foi recusada e o stock permaneceu igual.
-
-A venda é recusada quando:
-A quantidade é superior ao stock disponível;
-A quantidade é zero;
-A peça não existe no inventário.
-
-### Repor stock — `repor` ##
-
-Reposição de stock disponível de uma determinada peça.
-
-Pede oss mesmos dados solicitados no comando vender:
-. Código do artigo;
-. Tamanho;
-. Cor;
-. Quantidade a repor.
-
-Resultados possíveis:
-True: A reposição foi aceite e o stock aumentou.
-False: A reposição foi recusada e o stock permaneceu igual.
-
-A reposição é recusada quando:
-A quantidade é zero;
-A peça não existe no inventário.
- 
-### Sair — `sair` ##
-
-O que faz: Termina a execução do programa.
-
-### Tamanho ou cor inválidos ##
-
-Se for introduzido um tamanho, uma cor ou uma quantidade inválidos, por exemplo XL, preta ou abc, o programa mostra uma mensagem "Tamanho invalido.", "Cor invalida." ou "Quantidade invalida." e volta ao menu, sem alterar o inventário.
-
-### Peças fixas ##
-
-Não é possível adicionar ou remover peças através do menu.
-
-Todas as peças disponíveis são definidas previamente no ficheiro src/Examples.hs.
-
-## Estrutura do projeto ##
-
-O projeto encontra-se organizado da seguinte forma:
-
+```text
 inventario-loja/
-│
 ├── app/
 │   └── Main.hs
-│
 ├── src/
 │   ├── Model.hs
 │   ├── Inventory.hs
 │   └── Examples.hs
-│
+├── test/
+│   └── test.hs
 ├── cabal.project
-│
-└── inventario-loja.cabal
+├── inventario-loja.cabal
+└── README.md
+```
 
-Descrição dos ficheiros
+| Ficheiro | Descrição |
+|---|---|
+| `Main.hs` | Menu e interação com o utilizador. |
+| `Model.hs` | Definição e validação dos dados. |
+| `Inventory.hs` | Funções responsáveis pela gestão do inventário. |
+| `Examples.hs` | Dados iniciais para demonstração do programa. |
+| `test.hs` | Testes das funções implementadas. |
+| `inventario-loja.cabal` | Configuração da compilação, execução e testes. |
 
+---
 
- Main.hs  Apresenta o menu, lê os comandos e gere a interação com o utilizador. 
- Model.hs  Define os tipos de dados, incluindo Tamanho, Cor, Artigo e Peca. 
- Inventory.hs  Implementa as operações de pesquisa, venda e reposição de stock. 
- Examples.hs  Contém as peças e os dados iniciais utilizados para demonstrar o funcionamento do programa. 
- cabal.project  Configuração geral do projeto Cabal. 
- inventario-loja.cabal  Define a configuração, dependências e componentes do projeto. 
+## Como Compilar e Executar
+
+Os seguintes comandos devem ser executados na pasta principal do projeto.
+
+### 1. Compilar o projeto
+
+```bash
+cabal build
+```
+
+### 2. Executar o programa
+
+```bash
+cabal run inventario-loja
+```
+
+### 3. Executar os testes
+
+```bash
+cabal test
+```
+
+### 4. Abrir com ghci
+
+```bash
+cabal repl
+```
+
+---
+
+## Menu do Programa
+
+```text
+=== PONTO CERTO | INVENTÁRIO DA LOJA ===
+
+1. Consultar inventário
+2. Pesquisar por código
+3. Adicionar
+4. Remover
+5. Vender
+6. Repor
+7. Filtrar
+8. Relatório
+9. Recomendar
+0. Sair
+```
+
+| Opção | Funcionamento |
+|---|---|
+| `1` | Apresenta todas as variantes existentes. |
+| `2` | Procura as variantes associadas a um código. |
+| `3` | Adiciona uma nova variante ao inventário. |
+| `4` | Remove uma variante existente. |
+| `5` | Reduz o stock e aumenta o total de vendas. |
+| `6` | Aumenta o stock disponível. |
+| `7` | Filtra peças por tamanho ou abaixo do mínimo. |
+| `8` | Apresenta as estatísticas do inventário. |
+| `9` | Apresenta as peças que necessitam de reposição. |
+| `0` | Termina a execução do programa. |
+
+---
+
+## Demonstração do Funcionamento
+
+O programa inicia com 12 variantes distribuídas por quatro artigos:
+
+| Código | Artigo |
+|---|---|
+| `CAM-01` | Camisola Básica |
+| `TSH-02` | T-shirt Clássica |
+| `CAL-03` | Calças de Ganga |
+| `CAS-04` | Casaco Leve |
+
+Cada variante é identificada pela combinação do **código, tamanho e cor**.
+
+### Exemplo de uma Venda
+
+```text
+Opção:
+5
+Código do artigo:
+CAM-01
+Tamanho (XS, S, M ou L):
+M
+Cor (Preta ou Branca):
+Preta
+Quantidade:
+2
+Operação concluída.
+```
+
+| Informação | Antes | Depois |
+|---|---:|---:|
+| Stock disponível | 8 | 6 |
+| Vendas | 3 | 5 |
+
+Caso a quantidade seja superior ao stock disponível, a venda é recusada.
+
+### Relatório Inicial
+
+| Estatística | Resultado |
+|---|---:|
+| Número de variantes | 12 |
+| Stock total | 36 |
+| Vendas totais | 151 |
+| Variantes sem stock | 2 |
+| Variantes abaixo do mínimo | 4 |
+| Quantidade total a repor | 20 |
+
+A peça mais vendida é a **T-shirt Clássica**, tamanho S, cor Branca, com 54 unidades vendidas.
+
+### Recomendações de Reposição
+
+O programa identifica as peças cujo stock disponível é inferior ao stock mínimo e calcula a quantidade necessária para atingir o stock alvo.
+
+| Artigo | Tamanho | Cor | Quantidade a repor |
+|---|---|---|---:|
+| Camisola Básica | XS | Preta | 6 |
+| T-shirt Clássica | S | Branca | 6 |
+| Calças de Ganga | S | Branca | 4 |
+| Casaco Leve | XS | Preta | 4 |
+| **Total** | | | **20** |
+
+---
+
+## Testes
+
+O ficheiro `test.hs` contém testes organizados por áreas de funcionamento:
+
+* Pesquisa e consulta de peças.
+* Adição e remoção de variantes.
+* Vendas e reposições.
+* Filtros e estatísticas.
+* Recomendações de reposição.
+* Validação de dados.
+
+Os testes incluem casos normais, casos limite e situações de erro, sem recorrer a bibliotecas externas de testes.
+
+---
+
+## Limitações
+
+* A interação com o utilizador é realizada através do terminal.
+* Os dados são mantidos em memória durante a execução.
+* As alterações ao inventário não são guardadas após terminar o programa.
+* As vendas são acumuladas por variante, sem histórico por data.
+
+---
+
+## Elementos do Grupo
+
+| Nome | Número de aluno |
+|---|---|
+| Guilherme Coutinho | 2025156931 |
+| David Silva | 2025167813 |
+| Tomás Moura | 2025157192 |
+
+---

@@ -1,6 +1,6 @@
 module Model where
 
-import Data.Char (isDigit)
+import Data.Char (isSpace)
 
 data Tamanho = XS | S | M | L
   deriving (Show, Eq)
@@ -8,63 +8,54 @@ data Tamanho = XS | S | M | L
 data Cor = Preta | Branca
   deriving (Show, Eq)
 
-data Artigo = Artigo
-  { codigoArtigo :: String
-  , nomeArtigo   :: String
-  } deriving (Show, Eq)
-
 data Peca = Peca
-  { artigo          :: Artigo
+  { codigo          :: String
+  , nome            :: String
   , tamanho         :: Tamanho
   , cor             :: Cor
   , stockDisponivel :: Int
   , stockMinimo     :: Int
   , stockAlvo       :: Int
-  , vendasRecentes  :: [Int]
+  , vendas          :: Int
   } deriving (Show, Eq)
 
--- Só devem ser chamadas depois de tamanhoValido / corValida.
-lerTamanho :: String -> Tamanho
-lerTamanho "XS" = XS
-lerTamanho "S" = S
-lerTamanho "M" = M
-lerTamanho "L" = L
-lerTamanho _ = error "tamanho invalido"
+-- Converte o texto introduzido num tamanho válido.
+lerTamanho :: String -> Maybe Tamanho
+lerTamanho "XS" = Just XS
+lerTamanho "S"  = Just S
+lerTamanho "M"  = Just M
+lerTamanho "L"  = Just L
+lerTamanho _    = Nothing
 
-lerCor :: String -> Cor
-lerCor "Preta" = Preta
-lerCor "Branca" = Branca
-lerCor _ = error "cor invalida"
+-- Converte o texto introduzido numa cor válida.
+lerCor :: String -> Maybe Cor
+lerCor "Preta"  = Just Preta
+lerCor "Branca" = Just Branca
+lerCor _        = Nothing
 
-tamanhoValido :: String -> Bool
-tamanhoValido "XS" = True
-tamanhoValido "S"  = True
-tamanhoValido "M"  = True
-tamanhoValido "L"  = True
-tamanhoValido _    = False
+-- Verifica se os dados de uma peça respeitam as regras do inventário.
+validarPeca :: Peca -> Either String Peca
+validarPeca peca
+  | vazio (codigo peca) = Left "O código não pode estar vazio."
+  | vazio (nome peca) = Left "O nome não pode estar vazio."
+  | stockDisponivel peca < 0 = Left "O stock não pode ser negativo."
+  | stockMinimo peca < 0 = Left "O stock mínimo não pode ser negativo."
+  | stockAlvo peca < stockMinimo peca = Left "O stock alvo não pode ser inferior ao mínimo."
+  | vendas peca < 0 = Left "As vendas não podem ser negativas."
+  | otherwise = Right peca
+  where
+    -- Verifica se o texto está vazio ou contém apenas espaços.
+    vazio :: String -> Bool
+    vazio [] = True
+    vazio (caractere:resto) = isSpace caractere && vazio resto
 
-corValida :: String -> Bool
-corValida "Preta"  = True
-corValida "Branca" = True
-corValida _        = False
-
--- Aceita um inteiro
-quantidadeValida :: String -> Bool
-quantidadeValida digitos       = soDigitos digitos
-
--- True se a string não for vazia e tiver apenas dígitos (recursivo).
-soDigitos :: String -> Bool
-soDigitos []     = False
-soDigitos [c]    = isDigit c
-soDigitos (c:cs) = isDigit c && soDigitos cs
-
--- Formato: CAM-01 | Camisola Basica | M | Preta | Stock: 4 | Minimo: 2 | Alvo: 6
+-- Formata os dados principais de uma peça para apresentação.
 formatarPeca :: Peca -> String
 formatarPeca peca =
-  codigoArtigo (artigo peca) ++ " | "
-    ++ nomeArtigo (artigo peca) ++ " | "
+  codigo peca ++ " | "
+    ++ nome peca ++ " | "
     ++ show (tamanho peca) ++ " | "
-    ++ show (cor peca) ++ " | "
-    ++ "Stock: " ++ show (stockDisponivel peca) ++ " | "
-    ++ "Minimo: " ++ show (stockMinimo peca) ++ " | "
-    ++ "Alvo: " ++ show (stockAlvo peca)
+    ++ show (cor peca) ++ " | Stock: "
+    ++ show (stockDisponivel peca) ++ " | Mínimo: "
+    ++ show (stockMinimo peca) ++ " | Alvo: "
+    ++ show (stockAlvo peca)

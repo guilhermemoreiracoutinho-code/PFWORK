@@ -2,21 +2,19 @@ module Examples (inventarioExemplo) where
 
 import Model
 
-camisola, tShirt :: Artigo
-camisola = Artigo "CAM-01" "Camisola Basica"
-tShirt   = Artigo "TSH-02" "T-shirt Classica"
-
--- Dez peças de demonstração. Cada lista contém as vendas de sete dias.
+-- Devolve doze variantes de quatro artigos para demonstrar o programa.
 inventarioExemplo :: [Peca]
 inventarioExemplo =
-  [ Peca camisola S Preta   1 2 6 [2,1,2,3,1,2,2]
-  , Peca camisola S Branca  2 2 5 [0,1,0,1,0,1,0]
-  , Peca camisola M Preta   4 2 6 [1,2,1,1,2,1,2]
-  , Peca camisola M Branca  0 1 4 [3,2,4,3,2,3,4]
-  , Peca camisola L Preta   3 2 5 [0,1,0,0,1,0,0]
-  , Peca camisola L Branca  1 3 5 [1,1,2,1,2,1,1]
-  , Peca tShirt S Preta     2 3 7 [4,3,5,4,4,3,5]
-  , Peca tShirt S Branca    5 2 6 [1,1,0,1,1,0,1]
-  , Peca tShirt M Preta     1 2 5 [2,2,3,2,3,2,3]
-  , Peca tShirt M Branca    2 2 5 [0,0,1,0,1,0,0]
+  [ Peca "CAM-01" "Camisola Básica" XS Preta   0 2 6 10
+  , Peca "CAM-01" "Camisola Básica" S  Branca  4 2 5  6
+  , Peca "CAM-01" "Camisola Básica" M  Preta   8 2 6  3
+  , Peca "TSH-02" "T-shirt Clássica" S  Branca  1 3 7 54
+  , Peca "TSH-02" "T-shirt Clássica" M  Preta   2 2 5 12
+  , Peca "TSH-02" "T-shirt Clássica" L  Branca  5 2 6  7
+  , Peca "CAL-03" "Calças de Ganga"  XS Preta   2 1 4  5
+  , Peca "CAL-03" "Calças de Ganga"  S  Branca  0 1 4 20
+  , Peca "CAL-03" "Calças de Ganga"  L  Branca  4 2 5  8
+  , Peca "CAS-04" "Casaco Leve"      XS Preta   1 2 5 13
+  , Peca "CAS-04" "Casaco Leve"      M  Preta   6 2 5  4
+  , Peca "CAS-04" "Casaco Leve"      L  Branca  3 2 5  9
   ]
