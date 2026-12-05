@@ -47,7 +47,7 @@ validarPeca peca
     -- Verifica se o texto está vazio ou contém apenas espaços.
     vazio :: String -> Bool
     vazio [] = True
-    vazio (caractere:resto) = isSpace caractere && vazio resto
+    vazio (caractere:resto) = isSpace caracter && vazio resto
 
 -- Formata os dados principais de uma peça para apresentação.
 formatarPeca :: Peca -> String
