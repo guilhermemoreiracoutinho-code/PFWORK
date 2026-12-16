@@ -1,116 +1,3 @@
-# Ponto Certo
-## Sistema de Gestão de Inventário de uma Loja de Roupa — Fase 2
-
-Trabalho desenvolvido em Haskell no âmbito da unidade curricular de Programação Funcional.
-
-O Ponto Certo permite gerir o inventário de uma loja de roupa, controlar o stock disponível, registar vendas e reposições, consultar estatísticas e identificar peças que necessitam de reposição.
-
----
-
-## Funcionalidades
-
-* Consultar todas as peças do inventário.
-* Pesquisar artigos pelo código.
-* Adicionar e remover variantes de artigos.
-* Registar vendas e reposições de stock.
-* Filtrar peças por tamanho ou abaixo do stock mínimo.
-* Consultar estatísticas do inventário.
-* Obter recomendações de reposição.
-
----
-
-## Estrutura do Projeto
-
-```text
-inventario-loja/
-├── app/
-│   └── Main.hs
-├── src/
-│   ├── Model.hs
-│   ├── Inventory.hs
-│   └── Examples.hs
-├── test/
-│   └── test.hs
-├── cabal.project
-├── inventario-loja.cabal
-└── README.md
-```
-
-| Ficheiro | Descrição |
-|---|---|
-| `Main.hs` | Menu e interação com o utilizador. |
-| `Model.hs` | Definição e validação dos dados. |
-| `Inventory.hs` | Funções responsáveis pela gestão do inventário. |
-| `Examples.hs` | Dados iniciais para demonstração do programa. |
-| `test.hs` | Testes das funções implementadas. |
-| `inventario-loja.cabal` | Configuração da compilação, execução e testes. |
-
----
-
-## Como Compilar e Executar
-
-Os seguintes comandos devem ser executados na pasta principal do projeto.
-
-### 1. Compilar o projeto
-
-```bash
-cabal build
-```
-
-### 2. Executar o programa
-
-```bash
-cabal run inventario-loja
-```
-
-### 3. Executar os testes
-
-```bash
-cabal test
-```
-
-### 4. Abrir com ghci
-
-```bash
-cabal repl
-```
-
----
-
-## Menu do Programa
-
-```text
-=== PONTO CERTO | INVENTÁRIO DA LOJA ===
-
-1. Consultar inventário
-2. Pesquisar por código
-3. Adicionar
-4. Remover
-5. Vender
-6. Repor
-7. Filtrar
-8. Relatório
-9. Recomendar
-0. Sair
-```
-
-| Opção | Funcionamento |
-|---|---|
-| `1` | Apresenta todas as variantes existentes. |
-| `2` | Procura as variantes associadas a um código. |
-| `3` | Adiciona uma nova variante ao inventário. |
-| `4` | Remove uma variante existente. |
-| `5` | Reduz o stock e aumenta o total de vendas. |
-| `6` | Aumenta o stock disponível. |
-| `7` | Filtra peças por tamanho ou abaixo do mínimo. |
-| `8` | Apresenta as estatísticas do inventário. |
-| `9` | Apresenta as peças que necessitam de reposição. |
-| `0` | Termina a execução do programa. |
-
----
-
-## Demonstração do Funcionamento
-
 O programa inicia com 12 variantes distribuídas por quatro artigos:
 
 | Código | Artigo |
@@ -135,7 +22,7 @@ Cor (Preta ou Branca):
 Preta
 Quantidade:
 2
-Operação concluída.
+Operação concluída e inventário guardado.
 ```
 
 | Informação | Antes | Depois |
@@ -174,7 +61,7 @@ O programa identifica as peças cujo stock disponível é inferior ao stock mín
 
 ## Testes
 
-O ficheiro `test.hs` contém testes organizados por áreas de funcionamento:
+O ficheiro `test/test.hs` contém testes organizados por áreas de funcionamento:
 
 * Pesquisa e consulta de peças.
 * Adição e remoção de variantes.
@@ -182,17 +69,29 @@ O ficheiro `test.hs` contém testes organizados por áreas de funcionamento:
 * Filtros e estatísticas.
 * Recomendações de reposição.
 * Validação de dados.
+* Parsing, validação e persistência de ficheiros.
 
 Os testes incluem casos normais, casos limite e situações de erro, sem recorrer a bibliotecas externas de testes.
 
 ---
 
+## Leitura e gravação de dados
+
+O ficheiro `inventario.txt` fica na pasta a partir da qual o programa é executado. Os dados são escritos no formato textual produzido pelo Haskell (`Show`) e lidos com `Read`. O programa verifica o conteúdo antes de o aceitar: cada peça tem de cumprir as regras do modelo e não pode haver variantes repetidas (mesmo código, tamanho e cor). Para guardar, escreve e fecha primeiro um ficheiro temporário na mesma pasta e só depois tenta substituir o inventário; uma falha antes dessa substituição deixa o ficheiro atual intacto.
+
+Se o ficheiro estiver vazio, danificado ou contiver dados inválidos, o programa mostra um erro e termina sem o substituir. Corrige ou remove o ficheiro para iniciar novamente com os dados de demonstração.
+
 ## Limitações
 
 * A interação com o utilizador é realizada através do terminal.
-* Os dados são mantidos em memória durante a execução.
-* As alterações ao inventário não são guardadas após terminar o programa.
 * As vendas são acumuladas por variante, sem histórico por data.
+* O relatório estatístico é apresentado no terminal e não é exportado para outro ficheiro.
+
+---
+
+## Relatório e apoio à apresentação
+
+Os documentos finais são `docs/Relatorio_Final_Ponto_Certo.pdf` e `docs/Guia_Apresentacao_Ponto_Certo.pdf`. Os ficheiros `relatorio.pdf` e `guia_apresentacao.md` são versões anteriores, mantidas para referência. O relatório final identifica os elementos do grupo, mas a divisão das contribuições individuais deve ser confirmada e preenchida pelos próprios elementos antes da entrega final.
 
 ---
 
