@@ -10,7 +10,11 @@ executable inventario-loja
       Examples
       Inventory
       Model
-  build-depends: base >=4.14 && <5
+      Persistence
+  build-depends:
+      base >=4.14 && <5
+    , directory
+    , filepath
   default-language: Haskell2010
   ghc-options: -Wall
 
@@ -22,7 +26,10 @@ test-suite inventario-tests
       Examples
       Inventory
       Model
+      Persistence
   build-depends:
       base >=4.14 && <5
+    , directory
+    , filepath
   default-language: Haskell2010
   ghc-options: -Wall
