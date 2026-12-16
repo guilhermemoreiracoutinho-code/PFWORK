@@ -1,3 +1,35 @@
+# Ponto Certo
+
+## Sistema de Gestão de Inventário de uma Loja de Roupa
+
+Projeto em Haskell para a unidade curricular de Programação Funcional. A aplicação gere o inventário de uma loja de roupa através de um menu de terminal.
+
+Cada variante é identificada pela combinação do código do artigo, tamanho e cor. O sistema acompanha o stock disponível, o stock mínimo e alvo, e as unidades vendidas.
+
+## Funcionalidades
+
+- Consultar o inventário e pesquisar artigos pelo código.
+- Adicionar e remover variantes.
+- Registar vendas e reposições.
+- Filtrar por tamanho ou por stock abaixo do mínimo.
+- Consultar estatísticas e recomendações de reposição.
+- Carregar o inventário ao iniciar e guardar alterações aceites.
+- Validar dados e apresentar erros para operações ou ficheiros inválidos.
+
+## Requisitos
+
+- GHC (compilador de Haskell).
+- Cabal.
+
+As dependências declaradas no projeto são `base`, `directory` e `filepath`. Os testes não usam uma biblioteca externa de testes.
+
+## Compilar, executar e testar
+
+Abra um terminal na pasta `PFWORK-master` e execute:
+
+```bash
+cabal build
+cabal run inventario-loja
 ```
 
 Para executar os testes:
