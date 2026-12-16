@@ -3,11 +3,11 @@ module Model where
 import Data.Char (isSpace)
 
 data Tamanho = XS | S | M | L
-  deriving (Show, Eq)
+  deriving (Show, Read, Eq)
 
 data Cor = Preta | Branca
-  deriving (Show, Eq)
-
+  deriving (Show, Read, Eq)
+  
 data Peca = Peca
   { codigo          :: String
   , nome            :: String
