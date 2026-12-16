@@ -17,7 +17,7 @@ data Peca = Peca
   , stockMinimo     :: Int
   , stockAlvo       :: Int
   , vendas          :: Int
-  } deriving (Show, Eq)
+  } deriving (Show, Read, Eq)
 
 -- Converte o texto introduzido num tamanho válido.
 lerTamanho :: String -> Maybe Tamanho
