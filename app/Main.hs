@@ -3,7 +3,7 @@ module Main where
 import Inventory
 import Examples (inventarioExemplo)
 import Model
-import Persistence
+import persistence
 import Text.Read (readMaybe)
 
 ficheiroInventario :: FilePath
