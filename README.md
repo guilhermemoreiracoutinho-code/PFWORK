@@ -78,6 +78,8 @@ PFWORK-master/
 │   └── Persistence.hs
 ├── test/
 │   └── test.hs
+|── docs/
+|   ├── Relatorio_Final
 ├── cabal.project
 ├── inventario-loja.cabal
 └── README.md
