@@ -1,8 +1,18 @@
 module Main where
 
+import Control.Exception (bracket, evaluate, finally)
+import System.Directory
+  ( Permissions (writable)
+  , getPermissions
+  , getTemporaryDirectory
+  , removeFile
+  , setPermissions
+  )
+import System.IO (hClose, openTempFile)
 import Examples (inventarioExemplo)
 import Inventory
 import Model
+import Persistence
 
 -- Peças pequenas usadas nos testes.
 pecaA, pecaB, pecaC :: Peca
@@ -31,7 +41,9 @@ main = do
   mostrarResultado "Filtros e estatísticas" testesEstatisticas
   mostrarResultado "Recomendações" testeRecomendacoes
   mostrarResultado "Validação e erros" testesValidacao
-  if todosPassaram
+  testeIO <- testesFicheiros
+  mostrarResultado "Leitura e gravação de ficheiros" testeIO
+  if todosPassaram && testeIO
     then putStrLn "Todos os testes passaram."
     else fail "Um ou mais testes falharam."
 
@@ -51,7 +63,7 @@ testesEstatisticas = testeFiltroTamanho && testeFiltroAbaixoMinimo
   && testeEstatisticas && testeEstatisticasExemplo
   && testeInventarioVazio
 testesValidacao = testeConversoesValidas && testeConversoesInvalidas
-  && testePecaValida && testeDadosInvalidos
+  && testePecaValida && testeDadosInvalidos && testesParsing
 
 -- Confirma que todas as secções de testes passaram.
 todosPassaram :: Bool
@@ -191,3 +203,93 @@ testeDadosInvalidos =
       , Left "O stock alvo não pode ser inferior ao mínimo."
       , Left "As vendas não podem ser negativas."
       ]
+
+-- Confirma a leitura do formato guardado e a rejeição de dados inválidos.
+testesParsing :: Bool
+testesParsing =
+  lerInventario (show inventarioTeste) == Right inventarioTeste
+    && lerInventario "[]" == Right []
+    && case lerInventario "" of
+      Left _ -> True
+      Right _ -> False
+    && case lerInventario "  \n\t" of
+      Left _ -> True
+      Right _ -> False
+    && case lerInventario "texto inválido" of
+      Left _ -> True
+      Right _ -> False
+    && case lerInventario (show [pecaA { stockDisponivel = -1 }]) of
+      Left _ -> True
+      Right _ -> False
+    && case lerInventario (show [pecaA, pecaA]) of
+      Left _ -> True
+      Right _ -> False
+
+-- Confirma a inicialização, gravação, leitura e rejeição de ficheiros inválidos.
+testesFicheiros :: IO Bool
+testesFicheiros = bracket criarFicheiro removerFicheiro testar
+  where
+    criarFicheiro :: IO FilePath
+    criarFicheiro = do
+      pasta <- getTemporaryDirectory
+      (ficheiro, identificador) <- openTempFile pasta "ponto-certo-teste.txt"
+      hClose identificador
+      removeFile ficheiro
+      return ficheiro
+
+    removerFicheiro :: FilePath -> IO ()
+    removerFicheiro ficheiro = do
+      permissoes <- getPermissions ficheiro
+      setPermissions ficheiro (permissoes { writable = True })
+      removeFile ficheiro
+
+    testar :: FilePath -> IO Bool
+    testar ficheiro = do
+      inicial <- carregarInventario ficheiro inventarioTeste
+      case inicial of
+        Left _ -> return False
+        Right inventarioInicial -> do
+          conteudoInicial <- lerTexto ficheiro
+          gravaInvalido <- guardarInventario ficheiro [pecaA { stockDisponivel = -1 }]
+          conteudoAposGravacaoInvalida <- lerTexto ficheiro
+          gravacao <- guardarInventario ficheiro (inventarioInicial ++ [pecaNova])
+          leitura <- carregarInventario ficheiro inventarioTeste
+          writeFile ficheiro ""
+          vazio <- carregarInventario ficheiro inventarioTeste
+          conteudoVazio <- lerTexto ficheiro
+          writeFile ficheiro "texto inválido"
+          danificado <- carregarInventario ficheiro inventarioTeste
+          conteudoDanificado <- lerTexto ficheiro
+          _ <- guardarInventario ficheiro inventarioTeste
+          substituicaoFalhada <- testarFalhaDeSubstituicao ficheiro
+          return (conteudoInicial == show inventarioTeste
+            && isLeft gravaInvalido
+            && conteudoAposGravacaoInvalida == conteudoInicial
+            && gravacao == Right ()
+            && leitura == Right (inventarioTeste ++ [pecaNova])
+            && isLeft vazio
+            && isLeft danificado
+            && conteudoVazio == ""
+            && conteudoDanificado == "texto inválido"
+            && substituicaoFalhada)
+
+    testarFalhaDeSubstituicao :: FilePath -> IO Bool
+    testarFalhaDeSubstituicao ficheiro = do
+      permissoes <- getPermissions ficheiro
+      let restaurar = setPermissions ficheiro permissoes
+      setPermissions ficheiro (permissoes { writable = False })
+      (do
+        resultado <- guardarInventario ficheiro (inventarioTeste ++ [pecaNova])
+        conteudo <- lerTexto ficheiro
+        return (isLeft resultado && conteudo == show inventarioTeste))
+        `finally` restaurar
+
+    lerTexto :: FilePath -> IO String
+    lerTexto ficheiro = do
+      conteudo <- readFile ficheiro
+      _ <- evaluate (length conteudo)
+      return conteudo
+
+    isLeft :: Either a b -> Bool
+    isLeft (Left _) = True
+    isLeft (Right _) = False

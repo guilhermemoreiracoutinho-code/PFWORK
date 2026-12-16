@@ -3,13 +3,20 @@ module Main where
 import Inventory
 import Examples (inventarioExemplo)
 import Model
+import Persistence
 import Text.Read (readMaybe)
 
--- Inicia o programa com o inventário de demonstração.
+ficheiroInventario :: FilePath
+ficheiroInventario = "inventario.txt"
+
+-- Carrega o inventário guardado ou cria o ficheiro com os dados de exemplo.
 main :: IO ()
 main = do
   putStrLn "=== PONTO CERTO | INVENTÁRIO DA LOJA ==="
-  executar inventarioExemplo
+  resultado <- carregarInventario ficheiroInventario inventarioExemplo
+  case resultado of
+    Left erro -> putStrLn ("Erro ao carregar o inventário: " ++ erro)
+    Right inventario -> executar inventario
 
 -- Apresenta o menu e continua com o inventário atualizado.
 executar :: [Peca] -> IO ()
@@ -29,10 +36,10 @@ executar inventario = do
   case opcao of
     "1" -> mostrarPecas inventario >> executar inventario
     "2" -> pesquisarMenu inventario >> executar inventario
-    "3" -> adicionarMenu inventario >>= executar
-    "4" -> removerMenu inventario >>= executar
-    "5" -> pedirOperacao (-1) inventario >>= executar
-    "6" -> pedirOperacao 1 inventario >>= executar
+    "3" -> adicionarMenu ficheiroInventario inventario >>= executar
+    "4" -> removerMenu ficheiroInventario inventario >>= executar
+    "5" -> pedirOperacao ficheiroInventario (-1) inventario >>= executar
+    "6" -> pedirOperacao ficheiroInventario 1 inventario >>= executar
     "7" -> filtrarMenu inventario >> executar inventario
     "8" -> mostrarRelatorio inventario >> executar inventario
     "9" -> mostrarRecomendacoes (recomendacoes inventario) >> executar inventario
@@ -64,8 +71,8 @@ pesquisarMenu inventario = do
   mostrarPecas (procurarPecas codigoProcurado inventario)
 
 -- Lê os dados e tenta adicionar uma nova variante.
-adicionarMenu :: [Peca] -> IO [Peca]
-adicionarMenu inventario = do
+adicionarMenu :: FilePath -> [Peca] -> IO [Peca]
+adicionarMenu ficheiro inventario = do
   putStrLn "Código do artigo:"
   codigoIntroduzido <- getLine
   putStrLn "Nome do artigo:"
@@ -79,24 +86,25 @@ adicionarMenu inventario = do
   textoAlvo <- getLine
   case (chave, readMaybe textoStock, readMaybe textoMinimo, readMaybe textoAlvo) of
     (Just (tam, corEscolhida), Just stock, Just minimo, Just alvo) ->
-      aplicarResultado inventario (adicionarPeca
+      aplicarResultado ficheiro inventario (adicionarPeca
         (Peca codigoIntroduzido nomeIntroduzido tam corEscolhida stock minimo alvo 0) inventario)
     _ -> falha "Tamanho, cor ou stock inválido." inventario
 
 -- Lê os dados necessários para remover uma variante.
-removerMenu :: [Peca] -> IO [Peca]
-removerMenu inventario = do
+removerMenu :: FilePath -> [Peca] -> IO [Peca]
+removerMenu ficheiro inventario = do
   putStrLn "Código do artigo:"
   codigoIntroduzido <- getLine
   chave <- pedirTamanhoECor
   case chave of
     Nothing -> falha "Tamanho ou cor inválidos." inventario
     Just (tam, corEscolhida) ->
-      aplicarResultado inventario (removerPeca codigoIntroduzido tam corEscolhida inventario)
+      aplicarResultado ficheiro inventario
+        (removerPeca codigoIntroduzido tam corEscolhida inventario)
 
 -- Lê os dados para vender ou repor uma quantidade.
-pedirOperacao :: Int -> [Peca] -> IO [Peca]
-pedirOperacao sinal inventario = do
+pedirOperacao :: FilePath -> Int -> [Peca] -> IO [Peca]
+pedirOperacao ficheiro sinal inventario = do
   putStrLn "Código do artigo:"
   codigoIntroduzido <- getLine
   chave <- pedirTamanhoECor
@@ -104,7 +112,8 @@ pedirOperacao sinal inventario = do
   textoUnidades <- getLine
   case (chave, readMaybe textoUnidades) of
     (Just (tam, corEscolhida), Just unidades) ->
-      aplicarResultado inventario (alterarStock sinal codigoIntroduzido tam corEscolhida unidades inventario)
+      aplicarResultado ficheiro inventario
+        (alterarStock sinal codigoIntroduzido tam corEscolhida unidades inventario)
     _ -> falha "Tamanho, cor ou quantidade inválidos." inventario
 
 -- Lê e converte o tamanho e a cor escolhidos.
@@ -122,11 +131,15 @@ pedirTamanhoECor = do
         Just corEscolhida -> return (Just (tam, corEscolhida))
 
 -- Aplica o resultado da operação ou mantém o inventário original em caso de erro.
-aplicarResultado :: [Peca] -> Either String [Peca] -> IO [Peca]
-aplicarResultado original resultado =
+aplicarResultado :: FilePath -> [Peca] -> Either String [Peca] -> IO [Peca]
+aplicarResultado ficheiro original resultado =
   case resultado of
     Left erro -> putStrLn erro >> return original
-    Right inventario -> putStrLn "Operação concluída." >> return inventario
+    Right inventario -> do
+      gravacao <- guardarInventario ficheiro inventario
+      case gravacao of
+        Left erro -> putStrLn erro >> return original
+        Right () -> putStrLn "Operação concluída e inventário guardado." >> return inventario
 
 -- Mostra uma mensagem de falha e devolve o inventário sem alterações.
 falha :: String -> [Peca] -> IO [Peca]
@@ -162,4 +175,3 @@ mostrarRelatorio inventario = do
     Nothing -> putStrLn "Peça mais vendida: sem peças"
     Just peca -> putStrLn ("Peça mais vendida: " ++ formatarPeca peca
       ++ " | Vendas: " ++ show (vendas peca))
-
